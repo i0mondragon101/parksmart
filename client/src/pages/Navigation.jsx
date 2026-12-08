@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { api, normalizeLocation } from '../api/client';
+import { directionsUrl } from '../utils/geo';
+import { findDestination } from '../data/destinations';
 
 const MOCK_ROUTE = {
-  parkingLocation: 'Lot 1 - Main Street',
+  parkingLocation: 'Plumas Hall Courtyard',
   destination: 'Plumas Hall',
   lastUsed: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
   parkingOption: null
@@ -91,16 +93,44 @@ function NavigationPage() {
 
           <div className="directions-section">
             <h3>Driving Directions</h3>
-            <div className="directions-placeholder">
-              <p>Driving directions will be displayed here</p>
-              <p className="directions-note">Map integration coming soon</p>
+            <div className="directions-card">
+              <p>Get turn-by-turn driving directions to {parkingOption.name}.</p>
+              <a
+                className="btn-primary directions-link"
+                href={directionsUrl({ destination: parkingOption })}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Open Driving Directions
+              </a>
             </div>
 
             <h3>Walking Directions</h3>
-            <div className="directions-placeholder">
-              <p>Walking directions from {parkingOption.name} to {destination || 'your destination'}</p>
-              <p className="directions-note">Walking time: {parkingOption.walkingTime || '5 min'}</p>
-            </div>
+            {findDestination(destination) ? (
+              <div className="directions-card">
+                <p>
+                  Walk from {parkingOption.name} to {destination}
+                  {parkingOption.walkingTime ? ` (~${parkingOption.walkingTime})` : ''}.
+                </p>
+                <a
+                  className="btn-primary directions-link"
+                  href={directionsUrl({
+                    origin: parkingOption,
+                    destination: findDestination(destination),
+                    mode: 'walking'
+                  })}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Get Walking Directions
+                </a>
+              </div>
+            ) : (
+              <div className="directions-placeholder">
+                <p>Walking directions need a known campus destination.</p>
+                <p className="directions-note">Use Quick Select on the Home screen for walking directions.</p>
+              </div>
+            )}
           </div>
 
           <div className="navigation-actions">

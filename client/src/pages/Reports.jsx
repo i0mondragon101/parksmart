@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react';
 import { api, normalizeReport } from '../api/client';
 
 const MOCK_REPORTS = [
-  { id: 1, location: 'Lot 1 - Main Street', condition: 'Open', timestamp: new Date(Date.now() - 15 * 60 * 1000).toISOString(), reporter: 'Student A' },
-  { id: 2, location: 'Lot 2 - Second Street', condition: 'Nearly Full', timestamp: new Date(Date.now() - 45 * 60 * 1000).toISOString(), reporter: 'Student B' },
-  { id: 3, location: 'Lot 3 - West Campus', condition: 'Open', timestamp: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(), reporter: 'Student C' },
-  { id: 4, location: 'Structure A - North', condition: 'Full', timestamp: new Date(Date.now() - 26 * 60 * 60 * 1000).toISOString(), reporter: 'Student D' },
-  { id: 5, location: 'Lot 1 - Main Street', condition: 'Nearly Full', timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(), reporter: 'Student E' }
+  { id: 1, location: 'Plumas Hall Courtyard', condition: 'Open', timestamp: new Date(Date.now() - 15 * 60 * 1000).toISOString(), reporter: 'Student A' },
+  { id: 2, location: 'Student Services Center Lot', condition: 'Nearly Full', timestamp: new Date(Date.now() - 45 * 60 * 1000).toISOString(), reporter: 'Student B' },
+  { id: 3, location: 'Meriam Library Northside', condition: 'Open', timestamp: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(), reporter: 'Student C' },
+  { id: 4, location: 'Parking Structure #2', condition: 'Full', timestamp: new Date(Date.now() - 26 * 60 * 60 * 1000).toISOString(), reporter: 'Student D' },
+  { id: 5, location: 'Plumas Hall Courtyard', condition: 'Nearly Full', timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(), reporter: 'Student E' }
 ];
 
 function Reports() {

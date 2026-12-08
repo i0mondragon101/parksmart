@@ -6,20 +6,20 @@ import { findDestination } from '../data/destinations';
 
 const MOCK_OPTIONS = [
   {
-    id: 1, name: 'Lot 1 - Main Street', distance: '0.3 miles', permit: 'Student Permit Required',
-    cost: '$2.00/hour', availability: 'Open', walkingTime: '5 min', lat: 39.7284, lng: -121.8375
+    id: 1, name: 'Plumas Hall Courtyard', distance: '0.1 miles', permit: 'Permit Required',
+    cost: '$2.00/hour', availability: 'Open', walkingTime: '3 min', lat: 39.7297, lng: -121.8478
   },
   {
-    id: 2, name: 'Lot 2 - Second Street', distance: '0.5 miles', permit: 'Any Permit',
-    cost: '$1.50/hour', availability: 'Nearly Full', walkingTime: '8 min', lat: 39.7294, lng: -121.8385
+    id: 2, name: 'Student Services Center Lot', distance: '0.4 miles', permit: 'Permit Required',
+    cost: '$2.00/hour', availability: 'Nearly Full', walkingTime: '7 min', lat: 39.7288, lng: -121.8420
   },
   {
-    id: 3, name: 'Lot 3 - West Campus', distance: '0.7 miles', permit: 'No Permit Required',
-    cost: 'Free', availability: 'Open', walkingTime: '12 min', lat: 39.7274, lng: -121.8395
+    id: 3, name: 'Meriam Library Northside', distance: '0.2 miles', permit: 'Permit Required',
+    cost: '$2.00/hour', availability: 'Open', walkingTime: '4 min', lat: 39.7293, lng: -121.8464
   },
   {
-    id: 4, name: 'Structure A - North', distance: '0.4 miles', permit: 'Faculty/Staff Permit',
-    cost: '$3.00/hour', availability: 'Full', walkingTime: '7 min', lat: 39.7304, lng: -121.8365
+    id: 4, name: 'Parking Structure #2', distance: '0.3 miles', permit: 'Permit Required',
+    cost: '$3.00/hour', availability: 'Full', walkingTime: '5 min', lat: 39.7276, lng: -121.8448
   }
 ];
 

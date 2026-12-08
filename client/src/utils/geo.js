@@ -33,3 +33,23 @@ export function getCurrentPosition() {
     );
   });
 }
+
+const coordString = ({ lat, lng }) => `${lat},${lng}`;
+
+const placeParam = (place) => {
+  if (place == null) return '';
+  if (typeof place === 'object') {
+    return place.lat != null ? coordString(place) : place.name || '';
+  }
+  return place;
+};
+
+// Opens turn-by-turn directions in the device's maps app.
+// Omitting `origin` lets the maps app use the device's current location.
+export function directionsUrl({ origin, destination, mode = 'driving' }) {
+  const params = new URLSearchParams({ api: '1', travelmode: mode });
+  const originParam = placeParam(origin);
+  if (originParam) params.set('origin', originParam);
+  params.set('destination', placeParam(destination));
+  return `https://www.google.com/maps/dir/?${params.toString()}`;
+}
