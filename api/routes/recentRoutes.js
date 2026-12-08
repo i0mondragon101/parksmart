@@ -1,14 +1,14 @@
 const express = require('express');
 const router = express.Router();
 const supabase = require('../config/db');
-const authMiddleware = require('../middleware/auth');
+const studentMiddleware = require('../middleware/student');
 
-router.get('/', authMiddleware, async (req, res, next) => {
+router.get('/', studentMiddleware, async (req, res, next) => {
   try {
     const { data, error } = await supabase
       .from('recent_routes')
       .select('*')
-      .eq('student_id', req.user.id)
+      .eq('student_id', req.student.id)
       .single();
 
     if (error) {
@@ -27,7 +27,7 @@ router.get('/', authMiddleware, async (req, res, next) => {
   }
 });
 
-router.post('/', authMiddleware, async (req, res, next) => {
+router.post('/', studentMiddleware, async (req, res, next) => {
   try {
     const { parking_location_id, route_started_at } = req.body;
 
@@ -41,7 +41,7 @@ router.post('/', authMiddleware, async (req, res, next) => {
     const { data: existing } = await supabase
       .from('recent_routes')
       .select('recent_route_id')
-      .eq('student_id', req.user.id)
+      .eq('student_id', req.student.id)
       .maybeSingle();
 
     if (existing) {
@@ -54,7 +54,7 @@ router.post('/', authMiddleware, async (req, res, next) => {
     const { data, error } = await supabase
       .from('recent_routes')
       .insert({
-        student_id: req.user.id,
+        student_id: req.student.id,
         parking_location_id,
         route_started_at
       })
@@ -77,7 +77,7 @@ router.post('/', authMiddleware, async (req, res, next) => {
   }
 });
 
-router.put('/', authMiddleware, async (req, res, next) => {
+router.put('/', studentMiddleware, async (req, res, next) => {
   try {
     const { parking_location_id, route_started_at } = req.body;
 
@@ -91,7 +91,7 @@ router.put('/', authMiddleware, async (req, res, next) => {
     const { data, error } = await supabase
       .from('recent_routes')
       .upsert({
-        student_id: req.user.id,
+        student_id: req.student.id,
         parking_location_id,
         route_started_at
       }, {
@@ -118,12 +118,12 @@ router.put('/', authMiddleware, async (req, res, next) => {
   }
 });
 
-router.delete('/', authMiddleware, async (req, res, next) => {
+router.delete('/', studentMiddleware, async (req, res, next) => {
   try {
     const { error } = await supabase
       .from('recent_routes')
       .delete()
-      .eq('student_id', req.user.id);
+      .eq('student_id', req.student.id);
 
     if (error) throw error;
 

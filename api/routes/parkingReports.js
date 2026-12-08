@@ -2,8 +2,9 @@ const express = require('express');
 const router = express.Router();
 const supabase = require('../config/db');
 const authMiddleware = require('../middleware/auth');
+const studentMiddleware = require('../middleware/student');
 
-router.get('/', authMiddleware, async (req, res, next) => {
+router.get('/', async (req, res, next) => {
   try {
     const { parking_location_id, limit = 25, offset = 0 } = req.query;
 
@@ -27,7 +28,7 @@ router.get('/', authMiddleware, async (req, res, next) => {
   }
 });
 
-router.post('/', authMiddleware, async (req, res, next) => {
+router.post('/', studentMiddleware, async (req, res, next) => {
   try {
     const { parking_location_id, reported_condition } = req.body;
 
@@ -49,7 +50,7 @@ router.post('/', authMiddleware, async (req, res, next) => {
     const { data, error } = await supabase
       .from('parking_reports')
       .insert({
-        student_id: req.user.id,
+        student_id: req.student.id,
         parking_location_id,
         reported_condition
       })
@@ -72,7 +73,7 @@ router.post('/', authMiddleware, async (req, res, next) => {
   }
 });
 
-router.get('/:parkingReportId', authMiddleware, async (req, res, next) => {
+router.get('/:parkingReportId', async (req, res, next) => {
   try {
     const { parkingReportId } = req.params;
 

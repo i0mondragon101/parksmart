@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { api } from '../api/client';
 
 function ReportCondition() {
   const location = useLocation();
@@ -11,6 +12,9 @@ function ReportCondition() {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (condition) {
+      if (parkingOption?.id && typeof parkingOption.id === 'string') {
+        api.createParkingReport(parkingOption.id, condition).catch(() => {});
+      }
       setSubmitted(true);
       setTimeout(() => {
         navigate('/reports');
@@ -48,7 +52,7 @@ function ReportCondition() {
       </div>
 
       <form onSubmit={handleSubmit} className="report-form">
-        <div className="form-group">
+        <div className="form-group condition-selector">
           <label htmlFor="condition">Current Parking Condition:</label>
           <select
             id="condition"

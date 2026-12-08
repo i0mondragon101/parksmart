@@ -1,7 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Navigation from './components/Navigation';
 import Home from './pages/Home';
-import DestinationEntry from './pages/DestinationEntry';
 import ParkingOptions from './pages/ParkingOptions';
 import ParkingConditions from './pages/ParkingConditions';
 import Reports from './pages/Reports';
@@ -17,7 +16,6 @@ function App() {
         <main>
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/destination" element={<DestinationEntry />} />
             <Route path="/parking-options" element={<ParkingOptions />} />
             <Route path="/conditions" element={<ParkingConditions />} />
             <Route path="/reports" element={<Reports />} />

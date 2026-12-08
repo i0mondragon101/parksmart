@@ -1,15 +1,19 @@
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { api, normalizeLocation } from '../api/client';
+
+const MOCK_ROUTE = {
+  parkingLocation: 'Lot 1 - Main Street',
+  destination: 'Plumas Hall',
+  lastUsed: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+  parkingOption: null
+};
 
 function NavigationPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { destination, parkingOption } = location.state || {};
-
-  const recentRoute = {
-    parkingLocation: 'Lot 1 - Main Street',
-    destination: 'Plumas Hall',
-    lastUsed: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString()
-  };
+  const [recentRoute, setRecentRoute] = useState(MOCK_ROUTE);
 
   const formatTimestamp = (timestamp) => {
     const date = new Date(timestamp);
@@ -27,6 +31,26 @@ function NavigationPage() {
     }
   };
 
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([api.getRecentRoute(), api.getParkingLocations()])
+      .then(([route, locations]) => {
+        if (cancelled || !route?.parking_location_id) return;
+        const loc = locations.find((l) => l.parking_location_id === route.parking_location_id);
+        if (!loc) return;
+        setRecentRoute({
+          parkingLocation: loc.location_name,
+          destination: '',
+          lastUsed: route.route_started_at || route.updated_at,
+          parkingOption: normalizeLocation(loc)
+        });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <div className="page">
       <h1>Navigation</h1>
@@ -37,12 +61,17 @@ function NavigationPage() {
         <div className="recent-route-card">
           <div className="route-details">
             <p><strong>Parking Location:</strong> {recentRoute.parkingLocation}</p>
-            <p><strong>Destination:</strong> {recentRoute.destination}</p>
+            {recentRoute.destination && (
+              <p><strong>Destination:</strong> {recentRoute.destination}</p>
+            )}
             <p><strong>Last Used:</strong> {formatTimestamp(recentRoute.lastUsed)}</p>
           </div>
           <button
             onClick={() => navigate('/navigation', {
-              state: { destination: recentRoute.destination, parkingOption: { name: recentRoute.parkingLocation } }
+              state: {
+                destination: recentRoute.destination || destination,
+                parkingOption: recentRoute.parkingOption || { name: recentRoute.parkingLocation }
+              }
             })}
             className="btn-primary"
           >
@@ -51,13 +80,13 @@ function NavigationPage() {
         </div>
       </div>
 
-      {parkingOption && destination ? (
+      {parkingOption ? (
         <div className="current-navigation">
           <h2>Current Navigation</h2>
           <div className="navigation-details">
             <p><strong>From:</strong> Your current location</p>
             <p><strong>To:</strong> {parkingOption.name}</p>
-            <p><strong>Final Destination:</strong> {destination}</p>
+            {destination && <p><strong>Final Destination:</strong> {destination}</p>}
           </div>
 
           <div className="directions-section">
@@ -69,7 +98,7 @@ function NavigationPage() {
 
             <h3>Walking Directions</h3>
             <div className="directions-placeholder">
-              <p>Walking directions from {parkingOption.name} to {destination}</p>
+              <p>Walking directions from {parkingOption.name} to {destination || 'your destination'}</p>
               <p className="directions-note">Walking time: {parkingOption.walkingTime || '5 min'}</p>
             </div>
           </div>
@@ -82,7 +111,7 @@ function NavigationPage() {
               Back to Conditions
             </button>
             <button
-              onClick={() => navigate('/report-condition', { state: { parkingOption } })}
+              onClick={() => navigate('/report-condition', { state: { destination, parkingOption } })}
               className="btn-secondary"
             >
               Report Condition

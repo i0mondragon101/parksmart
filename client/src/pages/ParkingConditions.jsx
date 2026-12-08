@@ -1,9 +1,33 @@
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { api, normalizeReport } from '../api/client';
+
+const MOCK_REPORTS = [
+  {
+    id: 1,
+    condition: 'Open',
+    timestamp: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
+    reporter: 'Student A'
+  },
+  {
+    id: 2,
+    condition: 'Open',
+    timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+    reporter: 'Student B'
+  },
+  {
+    id: 3,
+    condition: 'Nearly Full',
+    timestamp: new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString(),
+    reporter: 'Student C'
+  }
+];
 
 function ParkingConditions() {
   const location = useLocation();
   const navigate = useNavigate();
   const { destination, parkingOption } = location.state || {};
+  const [recentReports, setRecentReports] = useState(MOCK_REPORTS);
 
   const isOutdated = (timestamp) => {
     const reportTime = new Date(timestamp);
@@ -28,26 +52,21 @@ function ParkingConditions() {
     }
   };
 
-  const recentReports = [
-    {
-      id: 1,
-      condition: 'Open',
-      timestamp: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
-      reporter: 'Student A'
-    },
-    {
-      id: 2,
-      condition: 'Open',
-      timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-      reporter: 'Student B'
-    },
-    {
-      id: 3,
-      condition: 'Nearly Full',
-      timestamp: new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString(),
-      reporter: 'Student C'
-    }
-  ];
+  useEffect(() => {
+    if (!parkingOption?.id) return;
+    let cancelled = false;
+    api
+      .getParkingReports(parkingOption.id)
+      .then((reports) => {
+        if (!cancelled && reports.length) {
+          setRecentReports(reports.map(normalizeReport));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [parkingOption]);
 
   if (!parkingOption) {
     return (
@@ -61,37 +80,29 @@ function ParkingConditions() {
     );
   }
 
+  const handleGetDirections = () => {
+    if (parkingOption.id && typeof parkingOption.id === 'string') {
+      api.saveRecentRoute(parkingOption.id, new Date().toISOString()).catch(() => {});
+    }
+    navigate('/navigation', { state: { destination, parkingOption } });
+  };
+
   return (
     <div className="page">
       <h1>Parking Conditions</h1>
       <p>Destination: <strong>{destination}</strong></p>
       <p>Location: <strong>{parkingOption.name}</strong></p>
 
-      <div className="conditions-section">
-        <h2>Current Status</h2>
-        <div className="status-card">
-          <p>
-            <strong>Availability:</strong>{' '}
-            <span className={`availability ${parkingOption.availability.toLowerCase().replace(' ', '-')}`}>
-              {parkingOption.availability}
-            </span>
-          </p>
-          <p><strong>Permit Requirement:</strong> {parkingOption.permit}</p>
-          <p><strong>Cost:</strong> {parkingOption.cost}</p>
-          <p><strong>Distance from Destination:</strong> {parkingOption.distance}</p>
-          <p><strong>Walking Time:</strong> {parkingOption.walkingTime}</p>
-        </div>
-      </div>
-
       <div className="reports-section">
         <h2>Recent Reports</h2>
         <div className="reports-list">
           {recentReports.map((report) => {
             const outdated = isOutdated(report.timestamp);
+            const availabilityClass = report.condition.toLowerCase().replace(/[^a-z]+/g, '-');
             return (
               <div key={report.id} className={`report-card ${outdated ? 'outdated' : ''}`}>
                 <div className="report-header">
-                  <span className={`availability ${report.condition.toLowerCase().replace(' ', '-')}`}>
+                  <span className={`availability ${availabilityClass}`}>
                     {report.condition}
                   </span>
                   {outdated && <span className="outdated-badge">Outdated</span>}
@@ -108,14 +119,11 @@ function ParkingConditions() {
       </div>
 
       <div className="action-buttons">
-        <button
-          onClick={() => navigate('/navigation', { state: { destination, parkingOption } })}
-          className="btn-primary"
-        >
+        <button onClick={handleGetDirections} className="btn-primary">
           Get Directions
         </button>
         <button
-          onClick={() => navigate('/report-condition', { state: { parkingOption } })}
+          onClick={() => navigate('/report-condition', { state: { destination, parkingOption } })}
           className="btn-secondary"
         >
           Report Condition
